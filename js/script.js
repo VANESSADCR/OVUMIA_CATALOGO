@@ -9,7 +9,7 @@ const lightbox = document.getElementById('lightbox');
 const toast = document.getElementById('toast');
 
 const ALTITUDE_URL = 'https://vanessadcr.github.io/altitude-flight-academy/';
-const DEMO_VIDEO_URL = ''; // Agregar aquí la URL definitiva del video (máximo 10 minutos).
+const VIDEO_QR_FILE = 'assets/QR-video.png'; // Sube el QR a assets con este nombre (o .jpg/.jpeg/.webp).
 
 let toastTimer;
 
@@ -275,7 +275,7 @@ const services = {
     ],
     tools: [
       'Microsoft Clarity',
-      'Mapa de attention',
+      'Mapa de atención',
       'Mapas de clics',
       'Mapas de desplazamiento'
     ],
@@ -299,7 +299,7 @@ const services = {
 
       },
       {
-        title: 'Mapa de Attention',
+        title: 'Mapa de atención',
         file: 'assets/mapaattention.png',
         
       }
@@ -430,18 +430,18 @@ const services = {
       },
       {
         title: 'Preparación y limpieza de datos (ETL)',
-        file: 'assets/evidencias/etl-proceso.png',
-        note: 'Evidencia visual por incorporar: flujo ETL y comparativo de registros.'
+        file: 'assets/procesoET.jpg',
+        note: 'Diagrama del proceso de extracción, transformación y limpieza de los registros.'
       },
       {
         title: 'Modelo estrella y análisis OLAP',
-        file: 'assets/evidencias/modelo-estrella.png',
-        note: 'Incluir modelo estrella y cubo OLAP únicamente conforme al avance comprobable.'
+        file: 'assets/modeloestrella.jpg',
+        note: 'Representación del modelo dimensional empleado en el proyecto.'
       },
       {
         title: 'Microsoft Clarity: hallazgos de experiencia',
-        file: 'assets/evidencias/clarity-hallazgos.png',
-        note: 'Incluir capturas y hallazgos reales cuando estén disponibles.'
+        file: 'assets/mapaclics.png',
+        note: 'Mapa de clics registrado mediante Microsoft Clarity durante las pruebas del sitio.'
       }
     ],
     caseSections: [
@@ -466,14 +466,7 @@ const services = {
         'Consolidar información, validar calidad de datos, dar seguimiento a KPI por sede y mejorar la navegación de los reportes.'
       ]
     ],
-    actions: [
-      { label: 'Ver dashboards', gallery: 'dashboards' },
-      { label: 'Ver proceso ETL', gallery: 'etl' },
-      { label: 'Explorar modelo dimensional', gallery: 'modelo' },
-      { label: 'Ver evidencia de Microsoft Clarity', gallery: 'clarity-hallazgos' },
-      { label: 'Visitar Altitude Flight Academy', external: true },
-      { label: 'Ir al video demostrativo', section: 'demostracion' }
-    ]
+    actions: []
   }
 };
 
@@ -502,6 +495,43 @@ function chips(items = []) {
 
 
 // ============================================
+// RUTAS DE IMÁGENES: EXTENSIONES Y CARPETAS
+// ============================================
+// Las imágenes del catálogo se identifican por los nombres proporcionados:
+// imagen1, imagen2, imagen3, procesoET, modeloestrella, cubolap,
+// indicadores, resultados, mapaclics, mapa, mapaattention, guiauso, guiasesion.
+// Si una foto es PNG y no JPG (o viceversa), se prueba la otra extensión.
+// Mantener los nombres exactos en GitHub; las mayúsculas importan.
+function imageCandidates(file) {
+  const value = String(file || '').replace(/^\.\//, '');
+  const filename = value.split('/').pop();
+  const base = filename.replace(/\.(jpe?g|png|webp|gif)$/i, '');
+  const directory = value.slice(0, value.length - filename.length);
+  const directories = [...new Set([directory, 'assets/', 'assets/evidencias/'])];
+  const preferredExtension = (filename.match(/\.(jpe?g|png|webp|gif)$/i) || [])[0];
+  const extensions = [...new Set([preferredExtension, '.jpg', '.png', '.jpeg', '.webp', '.gif'].filter(Boolean))];
+  return [...new Set([value, ...directories.flatMap(folder => extensions.map(ext => folder + base + ext))])];
+}
+
+function tryNextEvidenceImage(img) {
+  const candidates = imageCandidates(img.dataset.originalFile || img.getAttribute('src'));
+  const nextIndex = Number(img.dataset.imageAttempt || '0') + 1;
+  img.dataset.imageAttempt = String(nextIndex);
+  if (nextIndex < candidates.length) {
+    img.src = candidates[nextIndex];
+    return;
+  }
+  img.onerror = null;
+  img.style.display = 'none';
+  const container = img.closest('.evidence-preview');
+  if (container) {
+    container.classList.remove('has-image');
+    // Se conserva la tarjeta aunque falte la foto.
+    container.innerHTML = '<span class="evidence-symbol">▧</span><small>IMAGEN NO ENCONTRADA</small>';
+  }
+}
+
+// ============================================
 // TARJETAS DE EVIDENCIA CON IMÁGENES
 // ============================================
 
@@ -518,14 +548,16 @@ function evidenceCard(item) {
           src="${esc(item.file)}"
           alt="${esc(item.title)}"
           loading="lazy"
-          onerror="this.style.display='none'; this.parentElement.classList.remove('has-image'); this.parentElement.innerHTML='<span class=&quot;evidence-symbol&quot;>▧</span><small>IMAGEN NO ENCONTRADA</small>';">
+          data-original-file="${esc(item.file)}"
+          data-image-attempt="0"
+          onerror="tryNextEvidenceImage(this)">
         <span class="image-overlay">
           <span>⌕</span> Ampliar imagen
         </span>
       </span>
 
       <strong>${esc(item.title)}</strong>
-      <span>${esc(item.note)}</span>
+      <span>${esc(item.note || '')}</span>
     </button>
   `;
 }
@@ -898,17 +930,23 @@ function showToast(message) {
 
 function openEvidence(file, title) {
   const img = lightbox.querySelector('img');
+  const candidates = imageCandidates(file);
+  let index = 0;
 
   img.onerror = () => {
-    lightbox.close();
-    showToast(`No se encontró el archivo: ${file}`);
-    img.onerror = null;
+    index += 1;
+    if (index < candidates.length) {
+      img.src = candidates[index];
+    } else {
+      img.onerror = null;
+      if (lightbox.open) lightbox.close();
+      showToast(`No se encontró la imagen: ${file}. Revisa que esté subida a assets/ en GitHub.`);
+    }
   };
 
-  img.src = file;
   img.alt = title || 'Evidencia del proyecto';
-
-  lightbox.showModal();
+  img.src = candidates[0];
+  if (!lightbox.open) lightbox.showModal();
 }
 
 
@@ -974,22 +1012,22 @@ document.addEventListener('click', event => {
     const key = gallery.dataset.gallery;
 
     const map = {
-      bi: 'assets/evidencias/bi-kpi.png',
+      bi: 'assets/indicadores.jpg',
 
       // Imágenes principales de los dashboards
       dashboards: 'assets/imagen1.jpg',
-      multidimensional: 'assets/evidencias/dashboard-multidimensional.png',
+      multidimensional: 'assets/imagen3.jpg',
 
-      etl: 'assets/evidencias/etl-proceso.png',
-      modelo: 'assets/evidencias/modelo-estrella.png',
-      olap: 'assets/evidencias/cubo-olap.png',
+      etl: 'assets/procesoET.jpg',
+      modelo: 'assets/modeloestrella.jpg',
+      olap: 'assets/cubolap.jpg',
 
-      'clarity-clics': 'assets/evidencias/clarity-clics.png',
-      'clarity-scroll': 'assets/evidencias/clarity-scroll.png',
-      'clarity-hallazgos': 'assets/evidencias/clarity-hallazgos.png',
+      'clarity-clics': 'assets/mapaclics.png',
+      'clarity-scroll': 'assets/mapa.png',
+      'clarity-hallazgos': 'assets/mapaclics.png',
 
-      'training-guide': 'assets/evidencias/guia-dashboards.png',
-      'training-session': 'assets/evidencias/capacitacion.png'
+      'training-guide': 'assets/guiauso.jpg',
+      'training-session': 'assets/guiasesion.jpg'
     };
 
     const file = map[key];
@@ -1102,23 +1140,49 @@ if ('IntersectionObserver' in window) {
 
 
 // ============================================
-// VIDEO DEMOSTRATIVO
+// VIDEO DEMOSTRATIVO: MOSTRAR CÓDIGO QR
 // ============================================
+// El catálogo conserva el diseño original de la sección de demostración,
+// pero sustituye el botón de reproducción por el QR del video.
+// No es necesario editar index.html ni css/styles.css.
+function renderVideoQr() {
+  const section = document.getElementById('demostracion');
+  if (!section) return;
 
-const videoPlayBtn = document.getElementById('videoPlayBtn');
+  const placeholder = section.querySelector('.video-placeholder');
+  if (!placeholder) return;
 
-if (videoPlayBtn) {
-  videoPlayBtn.addEventListener('click', () => {
+  // Retiramos el botón de reproducción y el mensaje de video pendiente.
+  placeholder.innerHTML = `
+    <div class="video-qr-container" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:100%; text-align:center; padding:12px;">
+      <div style="background:#ffffff; border-radius:18px; padding:14px; width:min(290px, 85vw); max-width:100%; box-shadow:0 12px 32px rgba(10,18,47,.20);">
+        <img id="ovumiaVideoQr" src="${esc(VIDEO_QR_FILE)}" alt="Código QR para ver el video demostrativo del proyecto Altitude Flight Academy" width="260" height="260" style="width:100%; max-width:260px; height:auto; aspect-ratio:1; object-fit:contain; display:block; margin:auto;" loading="eager">
+      </div>
+      <strong style="color:#fff; font-size:clamp(1rem,2vw,1.35rem);">Escanea el QR y conoce nuestro proyecto</strong>
+      <span style="color:#e3e8fb; font-size:.95rem;">OVUMIA Intelligence | Altitude Flight Academy</span>
+      <small style="color:#d4ddf3; font-size:.85rem;">Apunta la cámara de tu celular al código para abrir el video demostrativo.</small>
+    </div>
+  `;
 
-    if (!DEMO_VIDEO_URL.trim()) {
-      showToast('El video demostrativo aún está pendiente de publicación.');
-      return;
+  const qr = document.getElementById('ovumiaVideoQr');
+  if (!qr) return;
+  qr.dataset.originalFile = VIDEO_QR_FILE;
+  qr.dataset.imageAttempt = '0';
+  qr.onerror = () => {
+    const candidates = imageCandidates(VIDEO_QR_FILE);
+    const nextIndex = Number(qr.dataset.imageAttempt || '0') + 1;
+    qr.dataset.imageAttempt = String(nextIndex);
+    if (nextIndex < candidates.length) {
+      qr.src = candidates[nextIndex];
+    } else {
+      qr.onerror = null;
+      qr.style.display = 'none';
+      const notice = document.createElement('p');
+      notice.textContent = 'No se encontró el archivo QR-video dentro de assets. Revisa el nombre y la extensión.';
+      notice.style.cssText = 'color:#17243E;max-width:260px;font-size:.9rem;';
+      qr.parentElement.appendChild(notice);
     }
-
-    window.open(
-      DEMO_VIDEO_URL,
-      '_blank',
-      'noopener,noreferrer'
-    );
-  });
+  };
 }
+
+renderVideoQr();
