@@ -1,0 +1,58 @@
+OVUMIA INTELLIGENCE - CATÁLOGO INTERACTIVO
+Versión ampliada: servicios, modales, caso de aplicación en Altitude Flight Academy y espacios de evidencia.
+
+EJECUCIÓN LOCAL CON XAMPP
+1. Descomprime el archivo ZIP.
+2. Copia la carpeta ovumia_catalogo dentro de C:\xampp\htdocs\
+3. Inicia Apache desde el panel de XAMPP.
+4. Abre http://localhost/ovumia_catalogo/
+
+ESTRUCTURA
+- index.html: portada, presentación, ocho tarjetas, caso y video pendiente.
+- css/styles.css: identidad visual, diseño adaptable y estilos de modales.
+- js/script.js: contenido de servicios, navegación, modales, galerías y accesibilidad básica.
+- assets/logo-ovumia.png: logotipo proporcionado.
+- assets/evidencias/: carpeta para las capturas reales que se incorporarán.
+
+INTERACCIONES
+- El menú móvil se abre y cierra.
+- Las ocho tarjetas abren ventanas modales sin recargar la página.
+- Las fichas muestran actividades, tecnologías, beneficios y aplicación en Altitude Flight Academy.
+- Los botones internos llevan a secciones de la ficha, galerías o recursos externos.
+- Los espacios de evidencia muestran un marcador hasta que se agregue la captura correspondiente.
+- El modal puede cerrarse con el botón, haciendo clic fuera de la ventana o con Escape.
+- Las imágenes incorporadas se pueden abrir en una vista ampliada.
+
+EVIDENCIAS PENDIENTES
+Consulta assets/evidencias/LEEME_EVIDENCIAS.txt para conocer los nombres exactos de los archivos que faltan.
+No se incluyeron capturas de dashboards, Clarity, modelo estrella ni cubo OLAP porque no se proporcionaron en esta actualización.
+
+VIDEO
+La sección del video está preparada como espacio pendiente. No contiene enlaces de ejemplo ni reproductores falsos. Cuando exista el video definitivo, se puede sustituir el bloque .video-placeholder en index.html por un reproductor <video> o un iframe con la URL publicada.
+
+PUBLICACIÓN EN GITHUB PAGES
+1. Crea un repositorio público en GitHub.
+2. Sube el contenido de la carpeta ovumia_catalogo (index.html debe quedar en la raíz del repositorio).
+3. En Settings > Pages selecciona Deploy from a branch.
+4. Elige la rama main y la carpeta /(root), guarda.
+5. Espera a que GitHub Pages publique la URL y pruébala en una ventana privada y en un celular.
+6. Genera el QR usando la URL pública definitiva; no uses localhost.
+
+NOTAS DE PRECISIÓN
+- Altitude Flight Academy es un cliente ficticio del caso académico.
+- Las cifras del dataset son sintéticas.
+- 350 estudiantes, 1,000 solicitudes y 35 % de conversión se muestran como cifras del dataset sintético.
+- Los 13 duplicados retirados corresponden a 5 de SOLICITUDES, 5 de SESIONES y 3 de FINANZAS.
+- No se presentan los modelos predictivos como entrenados o validados sin evidencia.
+- Los KPI definidos no se describen todos como implementados: su estado debe verificarse en Power BI.
+- Los hallazgos de Microsoft Clarity deben completarse con datos reales de la cuenta.
+
+ACTUALIZACIÓN DE IDENTIDAD
+- OVUMIA Intelligence se identifica como empresa consultora.
+- Altitude Flight Academy se identifica como cliente del caso de aplicación.
+- El nombre anterior del proyecto se retiró de los textos visibles del catálogo.
+- El nombre del servicio 04 se presenta como «Modelos OLAP».
+- El botón de Altitude abre la página pública en una pestaña nueva (target="_blank").
+- La identificación de Altitude se representa como un wordmark tipográfico porque el paquete original no incluye un archivo de logotipo oficial de esa institución. Sustituye ese bloque por el logo autorizado si cuentas con el recurso.
+- Para habilitar el video, coloca su URL definitiva en la constante DEMO_VIDEO_URL al inicio de js/script.js. El botón muestra un aviso mientras la URL esté vacía y abre el video en una pestaña nueva cuando se configure.
+- «Explorar el caso» abre la ficha detallada con ETL, KPI, dashboards, análisis multidimensional, modelo estrella/OLAP, Microsoft Clarity, hallazgos, recomendaciones y accesos a evidencias.
